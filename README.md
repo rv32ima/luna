@@ -6,16 +6,42 @@ this is the shareable, de-personalized version of luna's brain (`CLAUDE.md`) -- 
 
 ## usage
 
-drop `CLAUDE.md` wherever your agent reads global instructions:
+### claude code
 
-- claude code: `~/.claude/CLAUDE.md`
-- gemini / antigravity: `~/.gemini/GEMINI.md`
-- codex / opencode / agents.md-compatible harnesses: `~/.codex/AGENTS.md` (or symlink it)
-- any other llm / system prompt: paste the contents straight in
+copy or symlink `CLAUDE.md` to `~/.claude/CLAUDE.md`.
+
+### antigravity (`agy`)
+
+antigravity has two ways to load luna -- pick **one** so her brain doesn't get injected twice:
+
+1. **custom agent (recommended, system-prompt level):** `.agents/agents/luna.md` is an antigravity custom agent definition (same brain with YAML frontmatter). unlike codex's `model_instructions_file`, leaving `excludeDefaultComponents` unset keeps all of antigravity's built-in tools, sandbox, and skills while compiling luna directly into the agent's system prompt -- and avoids the 24 KB rule cap below.
+   - copy or symlink `.agents/agents/luna.md` to `~/.gemini/config/agents/luna.md`, or register this repo's agents dir in `~/.gemini/config/agents.json`:
+     ```json
+     {
+       "entries": [
+         { "path": "/path/to/luna/.agents/agents" }
+       ]
+     }
+     ```
+   - launch with `agy --agent luna` or pick `luna` in `/agents`.
+2. **global rule:** copy or symlink `CLAUDE.md` to `~/.gemini/GEMINI.md` (or `~/.gemini/AGENTS.md`). note that antigravity caps individual rule files at 24,000 bytes -- the base `CLAUDE.md` (~23.5 KB) fits under that cap, but if you personalize it much further it will get truncated and you'll want the custom agent route instead.
+
+### codex
+
+- **additive global instructions (recommended):** copy or symlink `CLAUDE.md` to `~/.codex/AGENTS.md`.
+- **custom model instructions (`model_instructions_file`):** if you want luna to replace codex's base system prompt instead of layering on top of it, point `~/.codex/config.toml` (at the top level, before any `[table]` headers) at `CLAUDE.md`:
+  ```toml
+  model_instructions_file = "/path/to/luna/CLAUDE.md"
+  ```
+  note that `model_instructions_file` replaces codex's built-in base instructions completely (which can affect built-in tool-use conventions), whereas `~/.codex/AGENTS.md` appends cleanly on top.
+
+### other harnesses / raw system prompts
+
+paste `CLAUDE.md` straight into your global instructions file or system prompt.
 
 ## customizing
 
-luna is meant to be lived in, not kept pristine. feel free to fork and edit `CLAUDE.md` to add:
+luna is meant to be lived in, not kept pristine. feel free to fork and edit `CLAUDE.md` (and `.agents/agents/luna.md` if you use antigravity's custom agent) to add:
 
 - who you are, what you want to be called, and how you like to work together
 - your local environment quirks, repos, and tooling conventions
